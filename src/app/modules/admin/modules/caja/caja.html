@@ -1,0 +1,113 @@
+<div class="p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Control de Caja y Turnos</h1>
+    <p class="text-gray-500 text-sm">Gestiona la apertura, movimientos y arqueo de la gaveta de dinero.</p>
+  </div>
+
+  @if (!cashService.sesionActiva()) {
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 max-w-lg mx-auto text-center mt-10">
+      <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+      </div>
+      <h2 class="text-xl font-bold text-gray-800 mb-2">La Caja está Cerrada</h2>
+      <p class="text-gray-500 mb-6">Debes abrir el turno para poder registrar ventas y movimientos.</p>
+      
+      <div class="flex flex-col gap-3 text-left">
+        <label class="font-medium text-gray-700 text-sm">Monto Base de Apertura (Sencillo)</label>
+        <div class="flex gap-2">
+          <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">S/</span>
+          <input type="number" [(ngModel)]="montoApertura" class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md border border-gray-300 focus:ring-blue-500 focus:border-blue-500">
+        </div>
+        <button (click)="abrirTurno()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-md hover:bg-blue-700 shadow-sm mt-2">
+          Abrir Caja Ahora
+        </button>
+      </div>
+    </div>
+  } 
+  @else {
+    @let sesion = cashService.sesionActiva()!;
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <div class="lg:col-span-1 space-y-6">
+        
+        <div class="bg-white rounded-lg shadow-sm border border-green-200 p-5">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="font-bold text-gray-800">Estado: <span class="text-green-600">ABIERTA</span></h2>
+            <span class="text-xs text-gray-500">{{ sesion.fechaApertura | date:'HH:mm' }}</span>
+          </div>
+          
+          <div class="space-y-3 mb-6">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-500">Monto Inicial:</span>
+              <span class="font-medium">{{ sesion.montoInicial | currency:'PEN':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-500">Ingresos (Ventas):</span>
+              <span class="text-green-600 font-medium">+ {{ sesion.ingresosTotales | currency:'PEN':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-500">Egresos:</span>
+              <span class="text-red-600 font-medium">- {{ sesion.egresosTotales | currency:'PEN':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="pt-3 border-t border-gray-200 flex justify-between items-center">
+              <span class="font-bold text-gray-700">Total Calculado:</span>
+              <span class="text-2xl font-black text-gray-900">{{ sesion.montoCalculado | currency:'PEN':'symbol':'1.2-2' }}</span>
+            </div>
+          </div>
+
+          <div class="bg-gray-50 p-4 rounded-md border border-gray-200">
+            <label class="block text-xs font-bold text-gray-700 mb-2 uppercase">Arqueo Físico (Cierre)</label>
+            <input type="number" [(ngModel)]="montoArqueo" placeholder="S/ contado en billetes y monedas" class="w-full text-center border-gray-300 rounded-md p-2 mb-3 font-bold text-lg">
+            <button (click)="cerrarTurno()" class="w-full bg-red-600 text-white font-bold py-2 rounded-md hover:bg-red-700 shadow-sm text-sm">
+              Cerrar Turno
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
+          <h3 class="font-bold text-gray-800 mb-3 text-sm">Registrar Movimiento Manual</h3>
+          <input type="text" [(ngModel)]="motivoManual" placeholder="Motivo (ej. Pago de agua)" class="w-full border-gray-300 rounded-md p-2 text-sm mb-2">
+          <input type="number" [(ngModel)]="montoManual" placeholder="Monto S/" class="w-full border-gray-300 rounded-md p-2 text-sm mb-3">
+          
+          <div class="flex gap-2">
+            <button (click)="registrarEgreso()" class="flex-1 bg-red-50 text-red-600 border border-red-200 font-medium py-2 rounded-md text-sm hover:bg-red-100">
+              Retirar (-)
+            </button>
+            <button (click)="registrarIngreso()" class="flex-1 bg-blue-50 text-blue-600 border border-blue-200 font-medium py-2 rounded-md text-sm hover:bg-blue-100">
+              Ingresar (+)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden h-full">
+          <div class="p-4 border-b border-gray-200 bg-gray-50">
+            <h3 class="font-bold text-gray-700">Movimientos del Turno Actual</h3>
+          </div>
+          <ul class="divide-y divide-gray-100 max-h-[600px] overflow-y-auto">
+            @for (mov of sesion.movimientos; track mov.id) {
+              <li class="p-4 hover:bg-gray-50 flex justify-between items-center transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="px-2 py-1 rounded text-xs font-bold {{ getBadgeColor(mov.tipo) }}">
+                    {{ mov.tipo.substring(0, 3) }}
+                  </span>
+                  <div>
+                    <p class="text-sm font-medium text-gray-800">{{ mov.descripcion }}</p>
+                    <p class="text-xs text-gray-500">{{ mov.fecha | date:'HH:mm:ss' }}</p>
+                  </div>
+                </div>
+                <span class="font-bold" [class.text-red-600]="mov.tipo === 'EGRESO_MANUAL'" [class.text-green-600]="mov.tipo === 'VENTA' || mov.tipo === 'INGRESO_MANUAL' || mov.tipo === 'APERTURA'">
+                  {{ mov.tipo === 'EGRESO_MANUAL' ? '-' : '+' }} {{ mov.monto | currency:'PEN':'symbol':'1.2-2' }}
+                </span>
+              </li>
+            } @empty {
+              <li class="p-8 text-center text-gray-500">No hay movimientos registrados.</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,15 @@
+<div class="fixed top-5 right-5 z-[9999] flex flex-col gap-3 pointer-events-none">
+  
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="pointer-events-auto transform transition-all duration-300 ease-in-out border-l-4 rounded-r-md shadow-md p-4 w-80 flex justify-between items-start"
+         [class]="getToastClasses(toast.type)">
+      
+      <p class="text-sm font-semibold">{{ toast.message }}</p>
+      
+      <button (click)="toastService.remove(toast.id)" class="text-gray-400 hover:text-gray-700 focus:outline-none">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+  }
+  
+</div>

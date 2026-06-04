@@ -1,0 +1,27 @@
+<aside class="app-sidebar" [class.collapsed]="collapsed()">
+  <div class="brand">
+    <div class="logo">🍞</div>
+    <div class="brand-text" *ngIf="!collapsed()"> 
+      <div class="app-name">{{ appName }}</div>
+      <div class="branch">{{ negocio }}</div>
+    </div>
+    <button class="collapse-btn" (click)="toggle()" title="Toggle sidebar">
+      <span *ngIf="!collapsed()">›</span>
+      <span *ngIf="collapsed()">‹</span>
+    </button>
+  </div>
+
+  <nav class="nav">
+    <ul>
+      <li *ngFor="let item of menu" routerLinkActive="active" [title]="collapsed() ? item.label : ''">
+        <a [routerLink]="item.route" class="nav-link">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path [attr.d]="item.icon"></path>
+          </svg>
+          <span class="label" *ngIf="!collapsed()">{{ item.label }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+</aside>

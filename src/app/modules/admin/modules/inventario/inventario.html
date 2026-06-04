@@ -1,0 +1,70 @@
+<div class="p-6">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Inventario Profesional</h1>
+    <button (click)="openCreate()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 shadow-sm font-medium">
+      + Nuevo Producto
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-lg shadow-sm p-4 border border-gray-200">
+      <p class="text-sm text-gray-500 font-medium">Total Productos</p>
+      <p class="text-2xl font-bold text-gray-800">{{ inventoryService.inventario().length }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow-sm p-4 border border-red-200 bg-red-50">
+      <p class="text-sm text-red-600 font-medium">Stock Crítico / Agotados</p>
+      <p class="text-2xl font-bold text-red-700">{{ inventoryService.stockCritico().length }}</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-gray-50 border-b border-gray-200 text-sm text-gray-600">
+          <th class="p-4 font-medium">Nombre</th>
+          <th class="p-4 font-medium">Precio</th>
+          <th class="p-4 font-medium">Stock</th>
+          <th class="p-4 font-medium">Estado</th>
+          <th class="p-4 font-medium text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="text-sm divide-y divide-gray-100">
+        
+        @for (item of inventoryService.inventario(); track item.id) {
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="p-4 text-gray-800 font-medium">{{ item.nombre }}</td>
+            <td class="p-4 text-gray-600">S/ {{ item.precioVenta.toFixed(2) }}</td>
+            <td class="p-4 text-gray-600">{{ item.stockActual }} {{ item.unidadMedida }}</td>
+            <td class="p-4">
+              <span class="px-2 py-1 rounded-full text-xs font-semibold {{ getBadgeColor(item.estado) }}">
+                {{ item.estado }}
+              </span>
+            </td>
+            <td class="p-4 text-right">
+                <button *hasPermission="'inventario.crear'" (click)="openCreate()">
+  + Nuevo Producto
+    </button>
+
+                <button *hasPermission="'inventario.eliminar'" (click)="deleteItem(item.id)">
+  Eliminar
+    </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="p-8 text-center text-gray-500">
+              No hay productos en el inventario. Haz clic en "Nuevo Producto" para comenzar.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if(isFormOpen()) {
+    <app-inventario-form 
+      [itemToEdit]="itemToEdit()" 
+      (onSave)="saveItem($event)" 
+      (onCancel)="isFormOpen.set(false)" />
+  }
+</div>

@@ -1,0 +1,139 @@
+<div class="p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">CRM de Clientes</h1>
+    <p class="text-gray-500 text-sm mt-1">Fideliza a tus mejores compradores y gestiona su información.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <!-- COLUMNA IZQUIERDA: Formulario y Top VIP -->
+    <div class="lg:col-span-1 space-y-6">
+      
+      <!-- Panel de Registro -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
+        <h2 class="font-bold text-gray-800 mb-4">
+          {{ isEditing() ? 'Editar Cliente' : 'Nuevo Cliente' }}
+        </h2>
+        
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">DNI / RUC *</label>
+            <input type="text" [(ngModel)]="clienteActual().dni" class="w-full border-gray-300 rounded-md p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nombre Completo *</label>
+            <input type="text" [(ngModel)]="clienteActual().nombre" class="w-full border-gray-300 rounded-md p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Teléfono</label>
+            <input type="text" [(ngModel)]="clienteActual().telefono" class="w-full border-gray-300 rounded-md p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Correo Electrónico</label>
+            <input type="email" [(ngModel)]="clienteActual().correo" class="w-full border-gray-300 rounded-md p-2 text-sm">
+          </div>
+
+          <div class="pt-2 flex gap-2">
+            @if(isEditing()) {
+              <button (click)="abrirFormularioCrear()" class="flex-1 bg-gray-100 text-gray-700 font-bold py-2 rounded-md hover:bg-gray-200 text-sm">
+                Cancelar
+              </button>
+            }
+            <button (click)="guardarCliente()" class="flex-1 bg-blue-600 text-white font-bold py-2 rounded-md hover:bg-blue-700 text-sm">
+              {{ isEditing() ? 'Actualizar' : 'Guardar' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard de Clientes VIP -->
+      <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg shadow-sm border border-yellow-200 p-5">
+        <div class="flex items-center gap-2 mb-4">
+          <svg class="w-5 h-5 text-yellow-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+          <h2 class="font-bold text-yellow-800">Top 5 Clientes VIP</h2>
+        </div>
+        
+        <ul class="divide-y divide-yellow-200/50">
+          @for (vip of customerService.clientesFrecuentes(); track vip.id; let i = $index) {
+            <li class="py-2 flex justify-between items-center">
+              <div>
+                <p class="text-sm font-bold text-gray-800">#{{ i + 1 }} {{ vip.nombre }}</p>
+                <p class="text-xs text-yellow-700">{{ vip.frecuenciaCompras }} visitas</p>
+              </div>
+              <span class="font-black text-green-600 bg-white px-2 py-1 rounded text-xs shadow-sm">
+                {{ vip.totalGastado | currency:'PEN':'symbol':'1.0-0' }}
+              </span>
+            </li>
+          } @empty {
+            <li class="py-4 text-center text-yellow-600 text-sm">
+              Aún no hay compras registradas.
+            </li>
+          }
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- COLUMNA DERECHA: Tabla Base de Datos -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden h-full flex flex-col">
+        <div class="p-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+          <h2 class="font-bold text-gray-700">Base de Datos de Clientes</h2>
+          <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded-full">
+            Total: {{ customerService.catalogoClientes().length }}
+          </span>
+        </div>
+        
+        <div class="overflow-auto flex-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-white border-b border-gray-200 text-xs text-gray-500 uppercase">
+                <th class="p-3 font-medium">Cliente</th>
+                <th class="p-3 font-medium">Contacto</th>
+                <th class="p-3 font-medium text-center">Frecuencia</th>
+                <th class="p-3 font-medium text-right">Valor Total</th>
+                <th class="p-3 font-medium text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="text-sm divide-y divide-gray-100">
+              @for (cliente of customerService.catalogoClientes(); track cliente.id) {
+                <tr class="hover:bg-blue-50 transition-colors">
+                  <td class="p-3">
+                    <p class="text-gray-800 font-bold">{{ cliente.nombre }}</p>
+                    <p class="text-gray-500 text-xs">DNI: {{ cliente.dni }}</p>
+                  </td>
+                  <td class="p-3 text-gray-500 text-xs">
+                    <p>{{ cliente.telefono || '-' }}</p>
+                    <p>{{ cliente.correo || '-' }}</p>
+                  </td>
+                  <td class="p-3 text-center">
+                    <span class="font-mono bg-gray-100 px-2 py-1 rounded text-gray-700">
+                      {{ cliente.frecuenciaCompras }} compras
+                    </span>
+                  </td>
+                  <td class="p-3 text-right font-bold text-green-600">
+                    {{ cliente.totalGastado | currency:'PEN':'symbol':'1.2-2' }}
+                  </td>
+                  <td class="p-3 text-center">
+                    <div class="flex flex-col gap-1 items-center">
+                      <button (click)="abrirFormularioEditar(cliente)" class="text-blue-600 hover:text-blue-800 text-xs font-bold">Editar</button>
+                      <!-- Botón simulador de negocio -->
+                      <button (click)="simularCompraVIP(cliente.id)" class="text-purple-600 hover:text-purple-800 text-xs">Simular Compra</button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="p-10 text-center text-gray-400">
+                    No hay clientes registrados en el sistema.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

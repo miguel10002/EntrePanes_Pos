@@ -1,0 +1,62 @@
+<section class="card" style="background:transparent; padding:0">
+  <div class="container">
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px">
+      <div>
+        <h1 style="font-size:1.6rem; margin:0; font-weight:800">Dashboard Ejecutivo</h1>
+        <p class="muted" style="margin-top:6px">Resumen general del rendimiento del negocio.</p>
+      </div>
+      <div class="brand-badge">Última actualización: En tiempo real</div>
+    </div>
+
+    <div class="kpi-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:18px">
+      <div class="card kpi">
+        <div class="icon" style="background:#ebf8ff;color:#2563eb">💲</div>
+        <div>
+          <div class="muted" style="font-size:12px;font-weight:700;letter-spacing:0.6px">Inversión (Compras)</div>
+          <div style="font-size:20px;font-weight:800">{{ purchaseService.totalInvertido() | currency:'PEN':'symbol':'1.0-0' }}</div>
+        </div>
+      </div>
+
+      <div class="card kpi">
+        <div class="icon" style="background:#fff1f2;color:#dc2626">⚠️</div>
+        <div>
+          <div class="muted" style="font-size:12px;font-weight:700;letter-spacing:0.6px">Stock Crítico</div>
+          <div style="font-size:20px;font-weight:800;color:#dc2626">{{ inventoryService.stockCritico().length }}</div>
+        </div>
+      </div>
+
+      <div class="card kpi">
+        <div class="icon" style="background:#f3e8ff;color:#7c3aed">👥</div>
+        <div>
+          <div class="muted" style="font-size:12px;font-weight:700;letter-spacing:0.6px">Clientes VIP</div>
+          <div style="font-size:20px;font-weight:800">{{ customerService.clientesFrecuentes().length }}</div>
+        </div>
+      </div>
+
+      <div class="card kpi">
+        <div class="icon" style="background:#ecfdf5;color:#10b981">📦</div>
+        <div>
+          <div class="muted" style="font-size:12px;font-weight:700;letter-spacing:0.6px">Movimientos Kardex</div>
+          <div style="font-size:20px;font-weight:800">{{ kardexService.historial().length }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="card">
+        <h3 style="margin:0 0 12px 0;font-weight:700">Evolución de Ingresos (Semana)</h3>
+        <div style="height:320px"><canvas #chartVentas></canvas></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px 0;font-weight:700">Actividad Operativa (Kardex)</h3>
+        <div style="height:320px"><canvas #chartMermas></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 12px 0;font-weight:700">Top 5: Productos con Mayor Stock en Almacén</h3>
+      <div style="height:260px"><canvas #chartStock></canvas></div>
+    </div>
+  </div>
+</section>

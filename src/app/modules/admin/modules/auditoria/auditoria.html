@@ -1,0 +1,99 @@
+<div class="p-6">
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Auditoría del Sistema</h1>
+      <p class="text-gray-500 text-sm mt-1">Registro inmutable de todas las acciones de los usuarios en el sistema.</p>
+    </div>
+    <button (click)="generarLogPrueba()" class="text-xs bg-gray-200 text-gray-700 px-3 py-1 rounded hover:bg-gray-300">
+      + Generar Log de Prueba
+    </button>
+  </div>
+
+  <div class="bg-white rounded-t-lg shadow-sm border border-gray-200 p-4 flex flex-col md:flex-row gap-4">
+    <div class="flex-1">
+      <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Buscar</label>
+      <div class="relative">
+        <input type="text" [(ngModel)]="terminoBusqueda" placeholder="Buscar por usuario o descripción..." 
+               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500">
+        <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+    </div>
+    
+    <div class="w-full md:w-48">
+      <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Módulo</label>
+      <select [(ngModel)]="filtroModulo" class="w-full border-gray-300 rounded-md p-2 text-sm bg-white">
+        <option value="TODOS">Todos los módulos</option>
+        <option value="INVENTARIO">Inventario</option>
+        <option value="KARDEX">Kardex</option>
+        <option value="COMPRAS">Compras</option>
+        <option value="CAJA">Caja</option>
+        <option value="RECETAS">Recetas</option>
+        <option value="MERMAS">Mermas</option>
+      </select>
+    </div>
+
+    <div class="w-full md:w-48">
+      <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Acción</label>
+      <select [(ngModel)]="filtroAccion" class="w-full border-gray-300 rounded-md p-2 text-sm bg-white">
+        <option value="TODAS">Todas las acciones</option>
+        <option value="CREAR">Crear</option>
+        <option value="EDITAR">Editar</option>
+        <option value="ELIMINAR">Eliminar</option>
+        <option value="ANULAR">Anular</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-b-lg shadow-sm border border-t-0 border-gray-200 overflow-hidden">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-gray-50 border-b border-gray-200 text-xs text-gray-600 uppercase tracking-wider">
+          <th class="p-4 font-medium">Fecha y Hora</th>
+          <th class="p-4 font-medium">Usuario</th>
+          <th class="p-4 font-medium">Módulo</th>
+          <th class="p-4 font-medium">Acción</th>
+          <th class="p-4 font-medium">Descripción Detallada</th>
+        </tr>
+      </thead>
+      <tbody class="text-sm divide-y divide-gray-100">
+        
+        @for (log of logsFiltrados(); track log.id) {
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="p-4 text-gray-500 whitespace-nowrap font-mono text-xs">
+              {{ log.fechaHora | date:'dd/MM/yyyy HH:mm:ss' }}
+            </td>
+            <td class="p-4 text-gray-800 font-medium flex items-center gap-2">
+              <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-600">
+                {{ log.usuarioNombre.charAt(0).toUpperCase() }}
+              </div>
+              {{ log.usuarioNombre }}
+            </td>
+            <td class="p-4 font-semibold text-gray-600 text-xs">
+              {{ log.modulo }}
+            </td>
+            <td class="p-4">
+              <span class="px-2 py-1 rounded border text-xs font-bold {{ getColorAccion(log.accion) }}">
+                {{ log.accion }}
+              </span>
+            </td>
+            <td class="p-4 text-gray-700">
+              {{ log.descripcion }}
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="p-10 text-center text-gray-500">
+              <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+              <p class="font-medium text-lg">No se encontraron registros</p>
+              <p class="text-sm">Prueba ajustando los filtros de búsqueda.</p>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    
+    <div class="bg-gray-50 border-t border-gray-200 p-3 text-right text-xs text-gray-500 font-medium">
+      Mostrando {{ logsFiltrados().length }} registros
+    </div>
+  </div>
+</div>

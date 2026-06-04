@@ -1,0 +1,47 @@
+.app-sidebar{
+  position:fixed;
+  right:0;top:0;bottom:0;left:auto;
+  width:240px;
+  background:#1f5a3a; /* dark green */
+  color:#fff;
+  padding:18px 12px;
+  box-shadow:2px 0 12px rgba(0,0,0,0.06);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  transition:width 280ms cubic-bezier(.2,.9,.3,1),background 200ms, right 300ms;
+  z-index:50;
+}
+.app-sidebar.collapsed{ width:72px; }
+.app-sidebar .brand{ display:flex; align-items:center; gap:12px; }
+.app-sidebar .logo{ width:48px;height:48px;border-radius:8px;background:#f7d94a;color:#1f5a3a;display:flex;align-items:center;justify-content:center;font-weight:700 }
+.app-sidebar .app-name{ font-weight:800; letter-spacing:1px }
+.app-sidebar .branch{ font-size:12px; opacity:0.85 }
+.collapse-btn{ margin-left:auto;background:transparent;border:none;color:rgba(255,255,255,0.9);cursor:pointer;font-size:18px }
+.nav{ margin-top:8px; flex:1; overflow:auto }
+.nav ul{ list-style:none;padding:0;margin:0 }
+.nav li{ margin:6px 0 }
+.nav .nav-link{ display:flex; align-items:center; gap:12px; padding:10px 12px; color:rgba(255,255,255,0.92); border-radius:8px; text-decoration:none; transition:background 160ms, transform 200ms }
+.nav .nav-link:hover{ background:rgba(255,255,255,0.04); transform:translateX(4px) }
+.nav li.active .nav-link{ background: #f7d94a; color:#1f5a3a; font-weight:700 }
+.icon{ width:20px;height:20px; fill:currentColor }
+.app-sidebar.collapsed .label{ display:none }
+/* Tooltip when collapsed (positioned near the sidebar on the right) */
+.app-sidebar .nav li[title]:hover::after{
+  content:attr(title); position:fixed; right:80px; background:#222;color:#fff;padding:6px 10px;border-radius:6px;font-size:13px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,0.25);
+}
+
+/* Push main content to the right */
+:root{ --sidebar-width:240px; --sidebar-collapsed:72px }
+main.app-main{ margin-right:var(--sidebar-width); transition:margin-right 280ms cubic-bezier(.2,.9,.3,1); padding:28px }
+body.sidebar-collapsed main.app-main{ margin-right:var(--sidebar-collapsed) }
+
+/* On mobile, the sidebar should overlay content when opened */
+@media(max-width:900px){
+  .app-sidebar{ transform:translateX(110%); transition:transform 320ms ease }
+  body.sidebar-open .app-sidebar{ transform:translateX(0) }
+  main.app-main{ margin-right:0 !important }
+}
+
+/* When body has this class, ensure sidebar is on the right (useful if toggled) */
+body.sidebar-right .app-sidebar{ right:0; left:auto }

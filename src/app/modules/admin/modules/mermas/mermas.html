@@ -1,0 +1,99 @@
+<div class="p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Gestión de Mermas</h1>
+    <p class="text-gray-500 text-sm mt-1">Registra productos o insumos dañados, vencidos o perdidos para mantener el Kardex cuadrado.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-lg shadow-sm border border-red-200 p-5">
+        <h2 class="font-bold text-red-800 mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+          Registrar Pérdida
+        </h2>
+        
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Producto / Insumo</label>
+            <select [(ngModel)]="itemIdSeleccionado" class="w-full border-gray-300 rounded-md p-2 text-sm">
+              <option value="" disabled selected>-- Selecciona --</option>
+              @for (item of inventoryService.inventario(); track item.id) {
+                <option [value]="item.id">{{ item.nombre }} (Stock: {{ item.stockActual }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="flex gap-3">
+            <div class="w-1/2">
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Cantidad</label>
+              <input type="number" [(ngModel)]="cantidad" class="w-full border-gray-300 rounded-md p-2 text-sm text-center">
+            </div>
+            <div class="w-1/2">
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tipo</label>
+              <select [(ngModel)]="tipoMerma" class="w-full border-gray-300 rounded-md p-2 text-sm">
+                <option value="DAÑO">Daño / Accidente</option>
+                <option value="VENCIMIENTO">Vencimiento</option>
+                <option value="PRODUCCION">Error Producción</option>
+                <option value="OTRO">Otro</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Motivo / Explicación</label>
+            <textarea [(ngModel)]="motivo" rows="2" placeholder="Ej: Se cayó la bandeja al piso" class="w-full border-gray-300 rounded-md p-2 text-sm"></textarea>
+          </div>
+
+          <button (click)="registrarMerma()" class="w-full bg-red-600 text-white font-bold py-2 rounded-md hover:bg-red-700 shadow-sm mt-2 transition-colors">
+            Confirmar Descuento de Stock
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden h-full flex flex-col">
+        <div class="p-4 bg-gray-50 border-b border-gray-200">
+          <h2 class="font-bold text-gray-700">Historial de Mermas</h2>
+        </div>
+        
+        <div class="overflow-auto flex-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-white border-b border-gray-200 text-xs text-gray-500 uppercase">
+                <th class="p-3 font-medium">Fecha</th>
+                <th class="p-3 font-medium">Item</th>
+                <th class="p-3 font-medium">Tipo</th>
+                <th class="p-3 font-medium text-center">Cant.</th>
+                <th class="p-3 font-medium">Motivo</th>
+              </tr>
+            </thead>
+            <tbody class="text-sm divide-y divide-gray-100">
+              @for (merma of wasteService.historialMermas(); track merma.id) {
+                <tr class="hover:bg-red-50 transition-colors">
+                  <td class="p-3 text-gray-500 whitespace-nowrap">{{ merma.fecha | date:'dd/MM HH:mm' }}</td>
+                  <td class="p-3 text-gray-800 font-medium">{{ merma.nombreItem }}</td>
+                  <td class="p-3">
+                    <span class="px-2 py-1 rounded text-xs font-bold {{ getBadgeColor(merma.tipo) }}">
+                      {{ merma.tipo }}
+                    </span>
+                  </td>
+                  <td class="p-3 text-center text-red-600 font-bold">-{{ merma.cantidad }}</td>
+                  <td class="p-3 text-gray-500 text-xs truncate max-w-xs" [title]="merma.motivo">{{ merma.motivo }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="p-8 text-center text-gray-400">
+                    No hay mermas registradas. El inventario está intacto.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

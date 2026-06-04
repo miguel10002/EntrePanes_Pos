@@ -1,0 +1,65 @@
+<div class="p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Kardex de Movimientos</h1>
+    <p class="text-gray-500 text-sm mt-1">Auditoría completa de entradas y salidas de inventario.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <div class="bg-white rounded-lg shadow-sm p-4 border border-gray-200">
+      <p class="text-sm text-gray-500 font-medium">Movimientos Totales Históricos</p>
+      <p class="text-2xl font-bold text-gray-800">{{ kardexService.historial().length }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow-sm p-4 border border-blue-200 bg-blue-50">
+      <p class="text-sm text-blue-600 font-medium">Movimientos de Hoy</p>
+      <p class="text-2xl font-bold text-blue-700">{{ kardexService.movimientosHoy().length }}</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-gray-50 border-b border-gray-200 text-sm text-gray-600">
+          <th class="p-4 font-medium">Fecha y Hora</th>
+          <th class="p-4 font-medium">Tipo</th>
+          <th class="p-4 font-medium">Producto</th>
+          <th class="p-4 font-medium">Motivo / Referencia</th>
+          <th class="p-4 font-medium text-center">Cant.</th>
+          <th class="p-4 font-medium text-center">Stock Resultante</th>
+        </tr>
+      </thead>
+      <tbody class="text-sm divide-y divide-gray-100">
+        
+        @for (mov of kardexService.historial(); track mov.id) {
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="p-4 text-gray-600 whitespace-nowrap">
+              {{ mov.fecha | date:'dd/MM/yyyy HH:mm' }}
+            </td>
+            <td class="p-4">
+              <span class="px-2 py-1 border rounded text-xs font-semibold {{ getColorPorTipo(mov.tipo) }}">
+                {{ mov.tipo }}
+              </span>
+            </td>
+            <td class="p-4 text-gray-800 font-medium">
+              {{ mov.productoNombre }}
+            </td>
+            <td class="p-4 text-gray-500 italic text-xs">
+              {{ mov.motivo }}
+            </td>
+            <td class="p-4 text-center font-bold" [class.text-red-600]="getSigno(mov.tipo) === '-'" [class.text-green-600]="getSigno(mov.tipo) === '+'">
+              {{ getSigno(mov.tipo) }} {{ mov.cantidad }}
+            </td>
+            <td class="p-4 text-center font-mono font-medium text-gray-700 bg-gray-50">
+              {{ mov.stockNuevo }}
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="p-8 text-center text-gray-500">
+              No hay movimientos registrados en el Kardex.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

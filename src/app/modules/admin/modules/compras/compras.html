@@ -1,0 +1,65 @@
+<div class="p-6">
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Gestión de Compras</h1>
+      <p class="text-gray-500 text-sm mt-1">Historial de abastecimiento de insumos y productos.</p>
+    </div>
+    <button (click)="simularCompraRapida()" class="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700 shadow-sm font-medium">
+      + Simular Compra Rápida
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <div class="bg-white rounded-lg shadow-sm p-4 border border-gray-200">
+      <p class="text-sm text-gray-500 font-medium">Total de Órdenes (Históricas)</p>
+      <p class="text-2xl font-bold text-gray-800">{{ purchaseService.historialCompras().length }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow-sm p-4 border border-green-200 bg-green-50">
+      <p class="text-sm text-green-600 font-medium">Inversión Total</p>
+      <p class="text-2xl font-bold text-green-700">
+        {{ purchaseService.totalInvertido() | currency:'PEN':'symbol':'1.2-2' }}
+      </p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-gray-50 border-b border-gray-200 text-sm text-gray-600">
+          <th class="p-4 font-medium">ID Ref.</th>
+          <th class="p-4 font-medium">Fecha</th>
+          <th class="p-4 font-medium">Proveedor</th>
+          <th class="p-4 font-medium text-center">Items</th>
+          <th class="p-4 font-medium text-right">Total Pagado</th>
+          <th class="p-4 font-medium text-center">Estado</th>
+        </tr>
+      </thead>
+      <tbody class="text-sm divide-y divide-gray-100">
+        @for (compra of purchaseService.historialCompras(); track compra.id) {
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="p-4 text-gray-500 font-mono text-xs">{{ compra.id.substring(0,8) }}</td>
+            <td class="p-4 text-gray-600 whitespace-nowrap">{{ compra.fecha | date:'dd/MM/yy HH:mm' }}</td>
+            <td class="p-4 text-gray-800 font-medium">{{ compra.proveedorNombre }}</td>
+            <td class="p-4 text-center text-gray-600">{{ compra.detalles.length }}</td>
+            <td class="p-4 text-right font-bold text-gray-800">
+              {{ compra.total | currency:'PEN':'symbol':'1.2-2' }}
+            </td>
+            <td class="p-4 text-center">
+              @if(compra.estado === 'COMPLETADA') {
+                <span class="px-2 py-1 bg-green-100 text-green-800 border-green-200 border rounded text-xs font-semibold">Completada</span>
+              } @else {
+                <span class="px-2 py-1 bg-red-100 text-red-800 border-red-200 border rounded text-xs font-semibold">Anulada</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="p-8 text-center text-gray-500">
+              No hay compras registradas. Haz clic en "Simular Compra Rápida" para probar el sistema.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

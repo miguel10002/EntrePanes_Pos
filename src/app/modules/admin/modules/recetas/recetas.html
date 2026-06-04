@@ -1,0 +1,111 @@
+<div class="p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Gestor de Recetas (Explosión de Materiales)</h1>
+    <p class="text-gray-500 text-sm mt-1">Configura qué insumos se descuentan del inventario al vender un plato preparado.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <div class="lg:col-span-1 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div class="p-4 bg-gray-50 border-b border-gray-200">
+        <h2 class="font-bold text-gray-700">1. Selecciona un Producto</h2>
+      </div>
+      <ul class="divide-y divide-gray-100 max-h-[600px] overflow-y-auto">
+        @for (prod of productosFinales(); track prod.id) {
+          <li (click)="seleccionarProducto(prod)" 
+              class="p-4 cursor-pointer hover:bg-blue-50 transition-colors flex justify-between items-center"
+              [class.bg-blue-100]="productoSeleccionado()?.id === prod.id">
+            <span class="font-medium text-gray-800">{{ prod.nombre }}</span>
+            
+            @if(recipeService.obtenerReceta(prod.id)) {
+              <span class="w-3 h-3 bg-green-500 rounded-full shadow-sm" title="Receta configurada"></span>
+            } @else {
+              <span class="w-3 h-3 bg-red-400 rounded-full shadow-sm" title="Falta configurar receta"></span>
+            }
+          </li>
+        } @empty {
+          <li class="p-6 text-center text-gray-500 text-sm">
+            No tienes productos marcados con "¿Requiere Receta?" en el inventario.
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="lg:col-span-2">
+      @if (productoSeleccionado(); as producto) {
+        <div class="bg-white rounded-lg shadow-sm border border-blue-200 h-full flex flex-col">
+          
+          <div class="p-4 bg-blue-50 border-b border-blue-200 flex justify-between items-center">
+            <div>
+              <h2 class="font-bold text-blue-900 text-lg">Receta para: {{ producto.nombre }}</h2>
+              <p class="text-xs text-blue-700">Agrega los insumos exactos para preparar 1 unidad de este platillo.</p>
+            </div>
+            <button (click)="guardarReceta()" class="bg-blue-600 text-white px-4 py-2 rounded shadow-sm hover:bg-blue-700 font-bold">
+              Guardar Receta
+            </button>
+          </div>
+
+          <div class="p-4 border-b border-gray-100 bg-gray-50 flex gap-3 items-end">
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Buscar Insumo (Materia Prima)</label>
+              <select [(ngModel)]="insumoSeleccionadoId" class="w-full border-gray-300 rounded p-2 text-sm bg-white">
+                <option value="" disabled selected>-- Selecciona un insumo --</option>
+                @for (insumo of insumosDisponibles(); track insumo.id) {
+                  <option [value]="insumo.id">{{ insumo.nombre }} ({{ insumo.unidadMedida }})</option>
+                }
+              </select>
+            </div>
+            <div class="w-32">
+              <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Cantidad</label>
+              <input type="number" [(ngModel)]="cantidadInsumo" class="w-full border-gray-300 rounded p-2 text-sm text-center">
+            </div>
+            <button (click)="agregarIngrediente()" class="bg-gray-800 text-white px-4 py-2 rounded hover:bg-gray-900 font-medium">
+              Agregar
+            </button>
+          </div>
+
+          <div class="p-4 flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-gray-200 text-sm text-gray-500">
+                  <th class="py-2 font-medium">Insumo</th>
+                  <th class="py-2 font-medium text-center">Cantidad a Descontar</th>
+                  <th class="py-2 font-medium text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ingrediente of ingredientesActuales(); track ingrediente.insumoId) {
+                  <tr class="border-b border-gray-50">
+                    <td class="py-3 text-gray-800 font-medium">{{ ingrediente.nombreInsumo }}</td>
+                    <td class="py-3 text-center text-blue-600 font-bold">
+                      {{ ingrediente.cantidad }} {{ ingrediente.unidadMedida }}
+                    </td>
+                    <td class="py-3 text-right">
+                      <button (click)="quitarIngrediente(ingrediente.insumoId)" class="text-red-500 hover:text-red-700 font-medium text-sm">
+                        Quitar
+                      </button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="3" class="py-10 text-center text-gray-400">
+                      Esta receta aún no tiene ingredientes.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      } @else {
+        <div class="bg-gray-50 border border-dashed border-gray-300 rounded-lg h-full flex flex-col items-center justify-center p-10 text-gray-400">
+          <svg class="w-16 h-16 mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+          <p class="text-lg font-medium text-gray-500">Selecciona un producto a la izquierda</p>
+          <p class="text-sm">Para empezar a construir su receta.</p>
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

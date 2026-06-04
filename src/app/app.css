@@ -1,0 +1,38 @@
+/* Global app layout and UI tokens */
+:root{
+	--bg:#f7fafc;
+	--muted:#6b7280;
+	--brand:#1f5a3a; /* dark green */
+	--accent:#f7d94a; /* yellow */
+	--card-shadow: 0 6px 18px rgba(16,24,40,0.06);
+}
+
+html,body,#root{ height:100%; }
+body{ background:var(--bg); font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial }
+
+.app-layout{ min-height:100vh; display:flex; flex-direction:column }
+main.app-main{ flex:1; transition:margin-right 280ms cubic-bezier(.2,.9,.3,1); background:transparent }
+.container{ max-width:1200px; margin:0 auto; padding:28px 20px }
+
+/* Cards */
+.card{ background:#fff; border-radius:12px; box-shadow:var(--card-shadow); border:1px solid rgba(15,23,42,0.04); padding:18px }
+.card.kpi{ display:flex; align-items:center; gap:16px }
+.kpi .icon{ width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center }
+
+/* Tables modern */
+.table{ width:100%; border-collapse:collapse; background:transparent }
+.table th, .table td{ padding:12px 14px; border-bottom:1px solid rgba(15,23,42,0.04); text-align:left }
+.table thead th{ font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px }
+
+/* Smooth hover / focus */
+a, button{ transition:all 180ms ease }
+a:hover, button:hover{ transform:translateY(-1px) }
+
+/* Utility */
+.muted{ color:var(--muted) }
+.brand-badge{ background:var(--accent); color:var(--brand); padding:6px 10px; border-radius:8px; font-weight:700 }
+
+@media(max-width:900px){
+	.container{ padding:18px 12px }
+	.search input{ width:140px }
+}
